@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KasRumah — Anggaran Rumah Tangga Keluarga Indonesia</title>
+<meta name="description" content="KasRumah membantu keluarga Indonesia mencatat pemasukan, pengeluaran, anggaran per kategori, tagihan, dan target tabungan. Berjalan offline, data tersimpan di browser sendiri.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="KasRumah beranda">
+    <span class="brand-mark" aria-hidden="true">K</span>
+    <span><strong>KasRumah</strong><small>Anggaran keluarga, tanpa ribet</small></span>
+  </a>
+  <nav class="mainnav" aria-label="Navigasi utama">
+    <a href="#/" data-nav="dashboard">Ringkasan</a>
+    <a href="#/transaksi" data-nav="transaksi">Transaksi</a>
+    <a href="#/anggaran" data-nav="anggaran">Anggaran</a>
+    <a href="#/target" data-nav="target">Target Tabungan</a>
+  </nav>
+  <button class="btn btn-primary btn-small" id="quick-add" type="button">+ Catat transaksi</button>
+</header>
+
+<main id="app" class="wrap"></main>
+
+<footer class="footer wrap">
+  <p><strong>KasRumah</strong> — dibuat untuk keluarga Indonesia: gaji, uang belanja, SPP anak, listrik, PDAM, arisan, dan dana darurat, semua dalam rupiah dan tersimpan lokal di perangkatmu. Tidak ada akun, tidak ada pelacakan, bekerja tanpa internet.</p>
+  <p class="muted">Tips: ekspor data secara berkala lewat tombol Ekspor JSON di halaman Transaksi agar punya cadangan.</p>
+</footer>
+
+<dialog id="tx-dialog" class="dialog">
+  <form id="tx-form" method="dialog">
+    <h2 id="tx-form-title">Catat transaksi</h2>
+    <label>Jenis
+      <select id="f-type" required>
+        <option value="expense">Pengeluaran</option>
+        <option value="income">Pemasukan</option>
+      </select>
+    </label>
+    <label>Keterangan
+      <input id="f-note" type="text" required maxlength="60" placeholder="cth. Belanja pasar minggu ini">
+    </label>
+    <label>Kategori
+      <select id="f-category" required></select>
+    </label>
+    <label>Jumlah (Rp)
+      <input id="f-amount" type="number" required min="1000" step="500" placeholder="150000">
+    </label>
+    <label>Tanggal
+      <input id="f-date" type="date" required>
+    </label>
+    <label>Anggota keluarga
+      <select id="f-member">
+        <option>Ayah</option><option>Ibu</option><option>Anak</option><option>Bersama</option>
+      </select>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="tx-cancel">Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan transaksi</button>
+    </div>
+    <p class="form-msg" id="tx-msg" role="status"></p>
+  </form>
+</dialog>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
