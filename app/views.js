@@ -39,6 +39,12 @@ export function dashboardView(state) {
   const saved = s.byCategory["tabungan"] || 0;
   const recent = state.transactions.slice(0, 6).map(txRow).join("");
   const bills = UPCOMING_BILLS.map((b) => `<li><div><strong>${b.name}</strong><small>Jatuh tempo ${formatDateId(b.due)} · ${b.status}</small></div><b>${formatRupiah(b.amount)}</b></li>`).join("");
+  const goalLines = state.goals.map((g) => {
+    const p = percent(g.saved, g.target);
+    return `<div class="budget-line"><div class="budget-head"><span>${escapeHtml(g.name)}</span><span>${formatRupiah(g.saved)} / ${formatRupiah(g.target)}</span></div>
+    <div class="bar-track"><div class="bar-fill ok" style="width:${p}%"></div></div>
+    <small>${p}% terkumpul · target ${escapeHtml(g.deadline)}</small></div>`;
+  }).join("");
   const topBudgets = rows.slice(0, 5).map((r) => `
     <div class="budget-line"><div class="budget-head"><span>${r.label}</span><span>${formatRupiah(r.spent)} / ${formatRupiah(r.limit)}</span></div>
     <div class="bar-track"><div class="bar-fill ${r.tone}" style="width:${r.pct}%"></div></div>
@@ -67,6 +73,7 @@ export function dashboardView(state) {
     <article class="card"><h2>Tagihan berikutnya</h2><ul class="bill-list">${bills}</ul>
       <p class="muted">Total tagihan awal Desember: ${formatRupiah(UPCOMING_BILLS.reduce((a, b) => a + b.amount, 0))}. Sudah disiapkan dari sisa bulan ini.</p></article>
   </section>
+  <section class="card"><h2>Target tabungan</h2>${goalLines}<a class="textlink" href="#/target">Kelola target dan tambah setoran</a></section>
   <section class="card"><h2>Transaksi terbaru</h2><div class="tx-list">${recent}</div><a class="textlink" href="#/transaksi">Kelola, cari, edit dan hapus transaksi</a></section>`;
 }
 
@@ -115,6 +122,11 @@ export function budgetsView(state) {
   const tips = HOUSEHOLD_TIPS.map((t) => `<article class="card tip"><h3>${t.title}</h3><p>${t.body}</p></article>`).join("");
   return `
   <section class="page-head"><h1>Anggaran per kategori</h1><p>Batas bulanan seperti amplop: hijau aman, kuning mulai 80%, merah bila lewat. Ubah batas langsung di kartunya — indikator sisa ikut berubah.</p></section>
+  <section class="stat-grid small">
+    <article class="stat"><small>Total batas semua pos</small><strong>${formatRupiah(rows.reduce((a, r) => a + r.limit, 0))}</strong></article>
+    <article class="stat"><small>Total terpakai</small><strong class="expense">${formatRupiah(rows.reduce((a, r) => a + r.spent, 0))}</strong></article>
+    <article class="stat"><small>Total sisa amplop</small><strong>${formatRupiah(rows.reduce((a, r) => a + Math.max(0, r.left), 0))}</strong></article>
+  </section>
   <section class="budget-grid">${cards}</section>
   <section class="page-head"><h2>Cara keluarga ini menjaga anggaran</h2></section>
   <section class="budget-grid">${tips}</section>`;
