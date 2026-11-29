@@ -1,6 +1,6 @@
 [
   { "file": "1-dashboard.jpg", "path": "#/", "viewport": { "width": 1280, "height": 1024 } },
-  { "file": "2-transaksi.jpg", "path": "#/transaksi", "viewport": { "width": 1280, "height": 800 } },
+  { "file": "2-laporan.jpg", "path": "#/laporan", "viewport": { "width": 1280, "height": 1024 } },
   { "file": "3-anggaran.jpg", "path": "#/anggaran", "viewport": { "width": 1280, "height": 1024 } },
   { "file": "4-phone.jpg", "path": "#/transaksi", "viewport": { "width": 390, "height": 844 } }
 ]
