@@ -1,11 +1,11 @@
 // main.js — KasRumah router and interaction wiring.
-// Hash routes: #/ dashboard, #/transaksi, #/anggaran, #/target.
+// Hash routes: #/ dashboard, #/transaksi, #/anggaran, #/target, #/laporan.
 // The transaction dialog, search, budget limits, goal top-ups, export/import
 // and reset all mutate the shared state from store.js and re-render.
 
 import { CATEGORIES } from "./data.js";
 import { loadState, saveState, resetState, addTransaction, updateTransaction, deleteTransaction, addGoalSaving, setBudgetLimit, exportJson, importJson } from "./store.js";
-import { dashboardView, transactionsView, budgetsView, goalsView } from "./views.js";
+import { dashboardView, transactionsView, budgetsView, goalsView, reportView } from "./views.js";
 
 let state = loadState();
 let searchText = "";
@@ -20,6 +20,7 @@ function currentRoute() {
   if (hash.startsWith("transaksi")) return "transaksi";
   if (hash.startsWith("anggaran")) return "anggaran";
   if (hash.startsWith("target")) return "target";
+  if (hash.startsWith("laporan")) return "laporan";
   return "dashboard";
 }
 
@@ -31,6 +32,7 @@ function render() {
   if (route === "transaksi") app.innerHTML = transactionsView(state, searchText);
   else if (route === "anggaran") app.innerHTML = budgetsView(state);
   else if (route === "target") app.innerHTML = goalsView(state);
+  else if (route === "laporan") app.innerHTML = reportView(state);
   else app.innerHTML = dashboardView(state);
   wireView();
 }
@@ -115,6 +117,8 @@ function wireView() {
       if (msg) msg.textContent = "Impor gagal: file bukan cadangan KasRumah yang valid.";
     }
   });
+  const printBtn = document.getElementById("print-report");
+  if (printBtn) printBtn.addEventListener("click", () => window.print());
   const resetBtn = document.getElementById("reset-btn");
   if (resetBtn) resetBtn.addEventListener("click", () => { state = resetState(); searchText = ""; render(); });
 }

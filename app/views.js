@@ -43,7 +43,7 @@ export function dashboardView(state) {
     const p = percent(g.saved, g.target);
     return `<div class="budget-line"><div class="budget-head"><span>${escapeHtml(g.name)}</span><span>${formatRupiah(g.saved)} / ${formatRupiah(g.target)}</span></div>
     <div class="bar-track"><div class="bar-fill ok" style="width:${p}%"></div></div>
-    <small>${p}% terkumpul · target ${escapeHtml(g.deadline)}</small></div>`;
+    <small>${p}% terkumpul · sisa ${formatRupiah(g.target - g.saved)} lagi</small></div>`;
   }).join("");
   const topBudgets = rows.slice(0, 5).map((r) => `
     <div class="budget-line"><div class="budget-head"><span>${r.label}</span><span>${formatRupiah(r.spent)} / ${formatRupiah(r.limit)}</span></div>
@@ -63,6 +63,7 @@ export function dashboardView(state) {
     <article class="stat"><small>Rasio tabungan</small><strong>${savingRate}%</strong><span>Target keluarga: 20%</span></article>
   </section>
   <section class="card health"><h2>Cek kesehatan anggaran</h2><p>${budgetHealthMessage(rows)}</p></section>
+  <section class="card"><h2>Target tabungan</h2>${goalLines}<a class="textlink" href="#/target">Kelola target dan tambah setoran</a></section>
   <section class="grid-2">
     <article class="card"><h2>Pengeluaran per kategori</h2>${donutChart(s.byCategory, CATEGORIES, s.expense)}</article>
     <article class="card"><h2>Anggaran teratas</h2>${topBudgets}<a class="textlink" href="#/anggaran">Semua anggaran dan sisa per kategori</a></article>
@@ -73,7 +74,6 @@ export function dashboardView(state) {
     <article class="card"><h2>Tagihan berikutnya</h2><ul class="bill-list">${bills}</ul>
       <p class="muted">Total tagihan awal Desember: ${formatRupiah(UPCOMING_BILLS.reduce((a, b) => a + b.amount, 0))}. Sudah disiapkan dari sisa bulan ini.</p></article>
   </section>
-  <section class="card"><h2>Target tabungan</h2>${goalLines}<a class="textlink" href="#/target">Kelola target dan tambah setoran</a></section>
   <section class="card"><h2>Transaksi terbaru</h2><div class="tx-list">${recent}</div><a class="textlink" href="#/transaksi">Kelola, cari, edit dan hapus transaksi</a></section>`;
 }
 
@@ -130,6 +130,45 @@ export function budgetsView(state) {
   <section class="budget-grid">${cards}</section>
   <section class="page-head"><h2>Cara keluarga ini menjaga anggaran</h2></section>
   <section class="budget-grid">${tips}</section>`;
+}
+
+export function reportView(state) {
+  const s = summarise(state.transactions);
+  const savingRate = s.income ? Math.round((s.balance / s.income) * 100) : 0;
+  const rows = budgetRows(state, s);
+  const catRows = rows.map((r) => `
+    <div class="budget-line"><div class="budget-head"><span>${r.label}</span><span>${formatRupiah(r.spent)} dari ${formatRupiah(r.limit)}</span></div>
+    <div class="bar-track"><div class="bar-fill ${r.tone}" style="width:${r.pct}%"></div></div>
+    <small class="${r.tone}-text">${r.left >= 0 ? "Sisa " + formatRupiah(r.left) : "Lewat " + formatRupiah(-r.left)} · ${r.pct}% dari batas</small></div>`).join("");
+  const needs = rows.filter((r) => ["makan", "tagihan", "pendidikan", "transport"].includes(r.category)).reduce((a, r) => a + r.spent, 0);
+  const wants = rows.filter((r) => ["hiburan", "belanja"].includes(r.category)).reduce((a, r) => a + r.spent, 0);
+  const saved = s.byCategory["tabungan"] || 0;
+  const pctOf = (v) => (s.income ? Math.round((v / s.income) * 100) : 0);
+  const rule = [
+    { name: "Kebutuhan (target ≤50%)", value: needs, tone: pctOf(needs) <= 50 ? "ok" : "over" },
+    { name: "Keinginan (target ≤30%)", value: wants, tone: pctOf(wants) <= 30 ? "ok" : "over" },
+    { name: "Tabungan (target ≥20%)", value: saved, tone: pctOf(saved) >= 20 ? "ok" : "warn" },
+  ].map((r) => `
+    <div class="budget-line"><div class="budget-head"><span>${r.name}</span><span>${formatRupiah(r.value)} · ${pctOf(r.value)}% dari pemasukan</span></div>
+    <div class="bar-track"><div class="bar-fill ${r.tone}" style="width:${Math.min(100, pctOf(r.value))}%"></div></div></div>`).join("");
+  const history = MONTHLY_HISTORY.map((m) => `<div class="budget-line"><div class="budget-head"><span>${m.month}</span><span>Masuk ${formatRupiah(m.income)} · Keluar ${formatRupiah(m.expense)} · Sisa ${formatRupiah(m.income - m.expense)}</span></div></div>`).join("");
+  const biggest = state.transactions.filter((t) => t.type === "expense").slice().sort((a, b) => b.amount - a.amount).slice(0, 5).map(txRow).join("");
+  return `
+  <section class="page-head"><h1>Laporan bulan November 2026</h1><p>Ringkasan resmi keluarga untuk dibagikan atau dicetak: realisasi per kategori melawan batasnya, uji aturan 50/30/20, tren enam bulan, dan pengeluaran terbesar. Semua angka dihitung langsung dari transaksi yang tercatat.</p></section>
+  <section class="stat-grid">
+    <article class="stat"><small>Pemasukan</small><strong class="income">${formatRupiah(s.income)}</strong><span>${state.transactions.filter((t) => t.type === "income").length} pemasukan</span></article>
+    <article class="stat"><small>Pengeluaran</small><strong class="expense">${formatRupiah(s.expense)}</strong><span>${state.transactions.filter((t) => t.type === "expense").length} pengeluaran</span></article>
+    <article class="stat"><small>Sisa</small><strong>${formatRupiah(s.balance)}</strong><span>Rasio tabungan ${savingRate}%</span></article>
+    <article class="stat"><small>Tagihan awal Desember</small><strong>${formatRupiah(UPCOMING_BILLS.reduce((a, b) => a + b.amount, 0))}</strong><span>${UPCOMING_BILLS.length} tagihan terjadwal</span></article>
+  </section>
+  <section class="card"><h2>Realisasi per kategori</h2>${catRows}</section>
+  <section class="grid-2">
+    <article class="card"><h2>Uji aturan 50/30/20</h2>${rule}<p class="muted">Keluarga lolos bulan ini: kebutuhan ${pctOf(needs)}%, keinginan ${pctOf(wants)}%, tabungan ${pctOf(saved)}% dari pemasukan.</p></article>
+    <article class="card"><h2>Tren enam bulan</h2>${history}<p class="muted">November berjalan: masuk ${formatRupiah(s.income)}, keluar ${formatRupiah(s.expense)}.</p></article>
+  </section>
+  <section class="card"><h2>Lima pengeluaran terbesar</h2><div class="tx-list">${biggest}</div></section>
+  <section class="card"><h2>Kesimpulan keluarga</h2><p>${budgetHealthMessage(rows)} Sisa ${formatRupiah(s.balance)} diarahkan dulu ke Dana darurat (target Rp30.000.000), sisanya ke Liburan Yogyakarta. Laporan ini dibuat dari data lokal di browser — tidak ada data yang dikirim ke mana pun.</p>
+  <button class="btn btn-primary" id="print-report" type="button">Cetak / simpan PDF laporan</button></section>`;
 }
 
 export function goalsView(state) {

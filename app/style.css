@@ -107,3 +107,8 @@ body{margin:0;font-family:Verdana,Geneva,"Segoe UI",system-ui,sans-serif;backgro
   body{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .topbar,.footer,.dialog,#quick-add,#print-report{display:none!important}
+  body{background:#fff}
+  .card,.stat{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+}
